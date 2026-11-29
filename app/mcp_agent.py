@@ -120,7 +120,7 @@ def print_tools(target: Agent) -> None:
         print(f"  引数: {json.dumps(params, ensure_ascii=False)}")
 
 
-def print_trace(result) -> None:
+def print_trace(result, full_output: bool = False) -> None:
     """どのツールが、どの引数で呼ばれ、何を返したかを表示する。"""
     print("\n--- trace ---")
     for message in result.all_messages():
@@ -128,7 +128,10 @@ def print_trace(result) -> None:
             if isinstance(part, ToolCallPart):
                 print(f"[tool call]   {part.tool_name}({part.args})")
             elif isinstance(part, ToolReturnPart):
-                print(f"[tool return] {part.tool_name} -> {str(part.content)[:120]}…")
+                content = str(part.content)
+                if not full_output:
+                    content = content[:120] + "…"
+                print(f"[tool return] {part.tool_name} -> {content}")
             elif isinstance(part, RetryPromptPart) and part.tool_name:
                 # ツールが失敗したとき、モデルにはこの内容が渡り、モデルは呼び直すかどうかを決める
                 print(f"[tool error]  {part.tool_name} -> {str(part.content)[:120]}")
@@ -140,6 +143,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="MCP サーバーのツールを使う学習支援エージェントに質問する")
     parser.add_argument("question", nargs="?")
     parser.add_argument("--trace", action="store_true", help="ツール呼び出しを表示する")
+    parser.add_argument("--trace-full", action="store_true", help="--trace 時に tool return を全文表示する")
     parser.add_argument("--list-tools", action="store_true", help="モデルに見えるツール一覧を表示して終了する（APIキー不要）")
     args = parser.parse_args()
     if not args.list_tools and not args.question:
@@ -172,7 +176,7 @@ def main() -> None:
         raise SystemExit(1)
     print(result.output)
     if args.trace:
-        print_trace(result)
+        print_trace(result, full_output=args.trace_full)
 
 
 if __name__ == "__main__":
