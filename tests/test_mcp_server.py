@@ -5,6 +5,7 @@ app/mcp_servers.json の glossary サーバーを実際に起動し（stdio）�
 """
 
 import json
+from types import SimpleNamespace
 
 import pytest
 from pydantic_ai.messages import ToolCallPart, ToolReturnPart
@@ -15,6 +16,7 @@ from app.mcp_agent import (
     ConfigError,
     build_mcp_agent,
     describe_servers,
+    print_trace,
     read_config,
 )
 
@@ -34,6 +36,23 @@ def _glossary_only_config(tmp_path):
 
 def _parts(result, kind):
     return [p for m in result.all_messages() for p in m.parts if isinstance(p, kind)]
+
+
+@pytest.mark.parametrize("full_output", [False, True])
+def test_print_trace_can_show_full_tool_return(capsys, full_output):
+    content = "x" * 130
+    result = SimpleNamespace(
+        all_messages=lambda: [
+            SimpleNamespace(parts=[ToolReturnPart(tool_name="example", content=content)])
+        ],
+        usage=SimpleNamespace(input_tokens=0, output_tokens=0, requests=0),
+    )
+
+    print_trace(result, full_output=full_output)
+
+    output = capsys.readouterr().out
+    returned = output.split("[tool return] example -> ", 1)[1].splitlines()[0]
+    assert returned == (content if full_output else content[:120] + "…")
 
 
 def test_glossary_server_exposes_search_tool(tmp_path):
