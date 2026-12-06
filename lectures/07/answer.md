@@ -106,10 +106,18 @@ REPORT RequestId: b9d288ff-2112-4775-92a4-4fe68f0bf434    Duration: 6104.18 ms  
 
 <!-- 実装まで進んだら書きます。 -->
 
-- 変更したところと理由：
+- 変更したところと理由：モデルの変更　us.amazon.nova-lite-v1:0" -> "us.amazon.nova-micro-v1:0"
 - plan の差分（最後の行と、変わるリソース）：
-- 変更の前後の結果（同じ質問での違い）：
-- 戻し方と、戻した結果：
+
+```text
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+Changes to Outputs:
+  ~ model_id                   = "us.amazon.nova-lite-v1:0" -> "us.amazon.nova-micro-v1:0"
+```
+
+- 変更の前後の結果（同じ質問での違い）： 入力・出力トークン数が減り、Durationも短くなった。ただし、偶然の可能性もあり
+- 戻し方と、戻した結果：モデルを元に戻しplan、applyを実行。aws logs tailでusing modelが変わっていることを確認
 
 ### 発展1 の記録
 
