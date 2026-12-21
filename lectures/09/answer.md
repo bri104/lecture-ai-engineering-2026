@@ -4,8 +4,8 @@
 
 ## 使った環境
 
-- 使った環境：open-quri（手元のパソコン / Codespaces） / Quri（quri.omnicamp.us）
-- 使ったモデル（open-quri のとき。トレースの `[versions]` の `model=`）：
+- 使った環境：open-quri（Codespaces）
+- 使ったモデル（open-quri のとき。トレースの `[versions]` の `model=`）：gemini-3.5-flash-lite
 
 ## 質問と判定
 
